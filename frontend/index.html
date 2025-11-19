@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Predicción de Riesgo de Accidentes</title>
+</head>
+<body>
+    <h1>Predicción de Riesgo de Accidentes Laborales</h1>
+    <form id="form">
+        <label>Edad: <input type="number" name="edad" value="30"></label><br>
+        <label>Experiencia (años): <input type="number" name="experiencia" value="3"></label><br>
+        <label>Uso de EPP (0 = no, 1 = sí): <input type="number" name="epp" value="1"></label><br>
+        <label>Tarea de riesgo (0 = baja, 1 = alta): <input type="number" name="tarea_riesgo" value="0"></label><br>
+        <label>Exposición (1 a 5): <input type="number" name="exposicion" value="2"></label><br>
+        <label>Turno (0 = día, 1 = tarde, 2 = noche): <input type="number" name="turno" value="0"></label><br>
+        <button type="submit">Calcular riesgo</button>
+    </form>
+    <pre id="resultado"></pre>
+
+    <script>
+    document.getElementById("form").addEventListener("submit", async function(e) {
+        e.preventDefault();
+        const data = Object.fromEntries(new FormData(e.target));
+        Object.keys(data).forEach(k => data[k] = Number(data[k]));
+
+        const resp = await fetch("http://localhost:5000/predict", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(data)
+        });
+        const json = await resp.json();
+        document.getElementById("resultado").textContent = JSON.stringify(json, null, 2);
+    });
+    </script>
+</body>
+</html>
